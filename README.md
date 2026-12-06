@@ -89,9 +89,11 @@ npx playwright install chromium
 npx playwright test tests/e2e/layout.ui.spec.ts
 ```
 
-Set `PLAYWRIGHT_BASE_URL` when using another origin. If your environment requires an outbound proxy, set `PLAYWRIGHT_PROXY_SERVER` to that existing proxy URL. Use Node’s supported `NODE_USE_ENV_PROXY=1` for the Supabase SDK in that environment. Run separate test invocations sequentially to avoid sharing Playwright artifact directories. The configured-service integration test uses two **dedicated, confirmed test accounts**, writes persistent test data, and verifies real Realtime delivery:
+Set `PLAYWRIGHT_BASE_URL` when using another origin. If your environment requires an outbound proxy, set `PLAYWRIGHT_PROXY_SERVER` to that existing proxy URL. Use Node’s supported `NODE_USE_ENV_PROXY=1` for the Supabase SDK in that environment. Run separate test invocations sequentially to avoid sharing Playwright artifact directories.
 
 Set `PLAYWRIGHT_START_SERVER=1` to let Playwright start the previously built production server on `http://127.0.0.1:3000`. Leave it unset when targeting a hosted site. The GitHub workflow uses this option for public API and responsive UI checks; it does not receive backend credentials or run the live-service mutation suite.
+
+The configured-service integration test uses two **dedicated, confirmed test accounts**, writes persistent test data, and verifies real Realtime delivery:
 
 ```dotenv
 E2E_ALLOW_MUTATIONS=1

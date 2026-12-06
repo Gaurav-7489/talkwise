@@ -25,11 +25,11 @@ LiveKit is not configured. Its server token endpoint and media controls are impl
 
 The hosted API checks use this environment’s provided outbound proxy. Run test invocations sequentially, or give concurrent runs separate output/report directories and separate accounts.
 
-The automated responsive UI suite is provided but could not run here: its required Chromium executable was unavailable, and the official browser download was denied by the environment. Mobile/tablet browser behavior is therefore not claimed as automatically verified. The CSS includes responsive and reduced-motion layouts; run `layout.ui.spec.ts` on a development machine with Playwright Chromium installed.
+The responsive UI suite passed in GitHub Actions on 6 December 2026: landing-page layout and registration navigation at 320, 390, 768, and 1440 pixels, plus login/recovery form checks. Chromium could not be downloaded in the local release environment, so these are GitHub runner results. They cover the public pages named in `layout.ui.spec.ts`; they do not establish authenticated workspace layout or real-device media behavior.
 
 ## Remaining external steps
 
-- Source now targets **Gaurav-7489/talkwise**, created by the user. The repository includes GitHub Actions checks, a Node 24 selection, and repeatable Vercel build settings. Verify the first Actions run and the existing Vercel project's Git connection after upload.
+- The user-created **Gaurav-7489/talkwise** repository contains the project, and its first [GitHub Actions run](https://github.com/Gaurav-7489/talkwise/actions/runs/47621738791) passed. The existing Vercel project was deployed from Git commit `c45565c04ac7911f0ef01dc7f1ad20478c2fd2ba` and reached READY. Connecting automatic future pushes in Vercel's Git settings remains a separate step; a successful manual Git-source deployment does not prove that connection exists.
 - Configure SMTP and Supabase Site URL/redirects for real registration/recovery email delivery.
 - Supply LiveKit credentials and run a real two-device call check to enable verified voice/video.
 
@@ -39,4 +39,4 @@ The README and demo guide describe local setup, fresh database installation, tes
 
 The attached archive was restored and checked with Node 24 against its lockfile. ESLint, TypeScript, a production build with the existing Supabase client configuration, all 10 database test results, and all three validation tests passed. All four public API smoke tests also passed against the hosted application. These are fresh checks; authenticated multi-user results in the table above are retained evidence from the earlier handover.
 
-The new GitHub workflow runs those code checks and attempts the five existing browser UI tests plus four public API tests against a local production server. It uses no live user credentials. The release environment still cannot download Playwright Chromium (download denied), so current automated responsive UI verification must come from the GitHub run or a developer machine. `docs/deployment.md` records the target project and setup details.
+The new GitHub workflow passed those code checks, all five browser UI tests, and all four public API tests against a local production server. It uses no live user credentials. The release environment still cannot download Playwright Chromium (download denied); the passing browser results came from the GitHub runner. `docs/deployment.md` records the target project and setup details.
