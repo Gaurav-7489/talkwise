@@ -29,13 +29,14 @@ The responsive UI suite passed in GitHub Actions on 6 December 2026: landing-pag
 
 ## Remaining external steps
 
-- The user-created **Gaurav-7489/talkwise** repository contains the project, and its first [GitHub Actions run](https://github.com/Gaurav-7489/talkwise/actions/runs/47621738791) passed. The existing Vercel project was deployed from Git commit `c45565c04ac7911f0ef01dc7f1ad20478c2fd2ba` and reached READY. Connecting automatic future pushes in Vercel's Git settings remains a separate step; a successful manual Git-source deployment does not prove that connection exists.
 - Configure SMTP and Supabase Site URL/redirects for real registration/recovery email delivery.
 - Supply LiveKit credentials and run a real two-device call check to enable verified voice/video.
 
 The README and demo guide describe local setup, fresh database installation, testing, deployment and the teacher presentation. Do not reapply the one-time SQL initialization to the already configured hosted database.
 
 ## Release preparation — 6 December 2026
+
+The user-created **Gaurav-7489/talkwise** repository contains the project, and its first [GitHub Actions run](https://github.com/Gaurav-7489/talkwise/actions/runs/47621738791) passed. The existing Vercel project was initially deployed from Git commit `c45565c04ac7911f0ef01dc7f1ad20478c2fd2ba` and reached READY. The user then connected the repository in Vercel's Git settings; the Vercel API confirms that `talkwise-ritika` is linked to this repository. The production branch is `main`.
 
 The attached archive was restored and checked with Node 24 against its lockfile. ESLint, TypeScript, a production build with the existing Supabase client configuration, all 10 database test results, and all three validation tests passed. All four public API smoke tests also passed against the hosted application. These are fresh checks; authenticated multi-user results in the table above are retained evidence from the earlier handover.
 

@@ -17,6 +17,8 @@
 
 Use the existing Vercel project so its environment variables and public address remain associated with the application. In Project Settings → Git, connect `Gaurav-7489/talkwise`, then select `main` as the production branch. Verify the linked repository and trigger a deployment from that commit. A manual source deployment alone does not establish automatic deployments for future pushes.
 
+On 6 December 2026, this connection was completed for the existing project and verified through Vercel's repository filter. The repository's GitHub Actions checks are enabled. Pushes to `main` use the Vercel Git integration for production deployments.
+
 ## Environment
 
 The existing project already has `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` for production, preview, and development. Client values are bundled during the build; changes require a new deployment. Use `http://localhost:3000` for local development and the actual production origin for the production Site URL.
