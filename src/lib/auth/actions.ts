@@ -11,7 +11,7 @@ import {
   registerSchema,
   usernameToSyntheticEmail,
 } from "@/lib/auth/username";
-import { safeNextPath } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/auth/redirect";
 import type { ActionResult } from "@/lib/errors";
 
 export type AuthFormState = {

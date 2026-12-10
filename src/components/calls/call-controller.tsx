@@ -78,7 +78,7 @@ export function CallController({
   useEffect(() => {
     let cancelled = false;
     let channel: ReturnType<typeof supabase.channel> | null = null;
-    (async () => {
+    const loadCurrent = async () => {
       const { data } = await supabase
         .from("calls")
         .select(CALL_COLUMNS)
@@ -86,17 +86,18 @@ export function CallController({
         .in("status", ["ringing", "accepted"])
         .order("created_at", { ascending: false })
         .limit(1);
-      if (cancelled) return;
-      if (data?.[0]) setCall(data[0] as Call);
-
-      channel = supabase
-        .channel(`session-calls:${sessionId}:${userId}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "calls", filter: `session_id=eq.${sessionId}` }, (payload) => {
-          if (payload.eventType === "DELETE") return;
-          applyCall(payload.new as Call);
-        })
-        .subscribe();
-    })();
+      if (!cancelled) setCall((cur) => (data?.[0] as Call | undefined) ?? (cur?.status === "ringing" || cur?.status === "accepted" ? null : cur));
+    };
+    // Subscribe first, then load, so no change can slip between the two.
+    channel = supabase
+      .channel(`session-calls:${sessionId}:${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "calls", filter: `session_id=eq.${sessionId}` }, (payload) => {
+        if (payload.eventType === "DELETE") return;
+        applyCall(payload.new as Call);
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void loadCurrent();
+      });
     return () => {
       cancelled = true;
       if (channel) void supabase.removeChannel(channel);

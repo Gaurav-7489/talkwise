@@ -70,6 +70,8 @@ export function ChatPanel({
   const [otherTyping, setOtherTyping] = useState(false);
   const [otherPresent, setOtherPresent] = useState(false);
   const [connected, setConnected] = useState(true);
+  // Increments on every successful (re)subscription so missed messages are fetched.
+  const [subscriptions, setSubscriptions] = useState(0);
   const [atBottom, setAtBottom] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -147,6 +149,7 @@ export function ChatPanel({
         .subscribe(async (status) => {
           if (status === "SUBSCRIBED") {
             setConnected(true);
+            setSubscriptions((n) => n + 1);
             await channel?.track({ online_at: new Date().toISOString() });
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             setConnected(false);
@@ -171,28 +174,32 @@ export function ChatPanel({
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [markRead]);
 
-  // Catch up on anything missed while the socket was disconnected.
+  // Catch up on anything sent before the channel was ready or while it was disconnected.
+  const messagesRef = useRef(messages);
   useEffect(() => {
-    if (!connected) return;
-    const newest = [...messages].reverse().find((m) => !m.state);
-    if (!newest) return;
+    messagesRef.current = messages;
+  }, [messages]);
+  useEffect(() => {
+    if (subscriptions === 0) return;
+    const newest = [...messagesRef.current].reverse().find((m) => !m.state);
     let ignore = false;
-    void supabase
+    let query = supabase
       .from("messages")
       .select("id, conversation_id, sender_id, content, created_at")
       .eq("conversation_id", conversationId)
-      .gt("created_at", newest.created_at)
       .order("created_at", { ascending: true })
-      .limit(100)
-      .then(({ data }) => {
-        if (!ignore) (data ?? []).forEach((m) => upsert(m as ChatMessage));
-      });
+      .limit(100);
+    if (newest) query = query.gte("created_at", newest.created_at);
+    void query.then(({ data }) => {
+      if (ignore) return;
+      const fresh = (data ?? []) as ChatMessage[];
+      fresh.forEach((m) => upsert(m));
+      if (fresh.some((m) => m.sender_id !== me.id)) void markRead();
+    });
     return () => {
       ignore = true;
     };
-    // Only on reconnect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected]);
+  }, [subscriptions, supabase, conversationId, upsert, markRead, me.id]);
 
   // Scroll management: keep the view pinned to the bottom unless the reader scrolled up,
   // and keep the reading position when older messages are prepended.
