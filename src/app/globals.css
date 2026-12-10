@@ -4,16 +4,18 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.625rem;
 
-  --background: #f8fafc;
+  --background: #f6f7fb;
   --foreground: #0f172a;
   --surface: #ffffff;
   --surface-foreground: #0f172a;
-  --muted: #f1f5f9;
+  --muted: #f1f4f9;
   --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #e5e8f0;
+  --input: #dfe3ec;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-lift: 0 4px 6px -2px rgb(15 23 42 / 0.05), 0 12px 24px -6px rgb(15 23 42 / 0.10);
   --ring: #2563eb;
 
   --primary: #2563eb;
@@ -39,17 +41,26 @@
 
   --chart-1: #2563eb;
   --chart-2: #16a34a;
+  --series-1: #2563eb;
+  --series-2: #0d9488;
+  --heat-0: #eef1f6;
+  --heat-1: #c7d7fb;
+  --heat-2: #8fb0f6;
+  --heat-3: #4f7fee;
+  --heat-4: #1d4ed8;
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #e2e8f0;
+  --background: #0a0f1c;
+  --foreground: #e6eaf2;
   --surface: #111827;
-  --surface-foreground: #e2e8f0;
-  --muted: #1e293b;
+  --surface-foreground: #e6eaf2;
+  --muted: #1a2335;
   --muted-foreground: #94a3b8;
   --border: #1f2a3d;
-  --input: #273449;
+  --input: #2a3850;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 4px 6px -2px rgb(0 0 0 / 0.3), 0 12px 24px -6px rgb(0 0 0 / 0.45);
   --ring: #60a5fa;
 
   --primary: #3b82f6;
@@ -75,6 +86,13 @@
 
   --chart-1: #60a5fa;
   --chart-2: #4ade80;
+  --series-1: #3b82f6;
+  --series-2: #0d9488;
+  --heat-0: #1a2335;
+  --heat-1: #1e3a6e;
+  --heat-2: #1d4ed8;
+  --heat-3: #3b82f6;
+  --heat-4: #93c5fd;
 }
 
 @theme inline {
@@ -119,6 +137,27 @@
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+
+  --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-ring: ring 1.6s ease-out infinite;
+  --animate-bars: bars 0.9s ease-in-out infinite;
+
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
+  @keyframes ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @keyframes bars {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
 }
 
 @layer base {
@@ -131,6 +170,9 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
   }
   h1,
   h2,
@@ -151,5 +193,22 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+@utility card-interactive {
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    border-color 160ms ease;
+  &:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
   }
 }

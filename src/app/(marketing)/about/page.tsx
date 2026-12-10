@@ -43,12 +43,19 @@ export default function AboutPage() {
           only to administrators, who review them and record every moderation action.
         </p>
       </section>
+      <section className="space-y-3">
+        <h2>About this demo</h2>
+        <p>
+          This build is an interactive demo for presentation. There is no sign-in, sample data lives in your browser,
+          and partner replies, matching acceptance and calls are simulated so you can try every feature on your own.
+        </p>
+      </section>
       <div className="flex gap-3 pt-2">
         <Button asChild>
-          <Link href="/register">Create an account</Link>
+          <Link href="/dashboard">Open the demo</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/login">Log in</Link>
+          <Link href="/help">Read the FAQ</Link>
         </Button>
       </div>
     </ProsePage>

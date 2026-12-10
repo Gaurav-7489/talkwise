@@ -2,61 +2,63 @@
 
 **Learn together. Grow together.**
 
-TalkWise is a peer-learning platform. Members list the topics they want to learn and the topics they can teach, find a helper through search or transparent rule-based matching, and run a learning session with real-time chat and optional voice or video calls. After the session both people leave feedback, and their progress is tracked over time.
+TalkWise is a peer-learning platform. Members list the topics they want to learn and the topics they can teach, find a helper through search or transparent rule-based matching, and run a learning session with chat and optional voice or video calls. After the session both people leave feedback, and their progress is tracked over time.
 
-Accounts use a **username and password only**. There is no email, phone number, OTP, social login or magic link anywhere in the product.
+> **This branch is an interactive demo.** There is no sign-in and no backend. The app opens straight on the dashboard, every screen runs on realistic sample data stored in your browser, and messaging, matching and calls are simulated. It builds and deploys with **no API keys, credentials or environment variables**.
 
-## Features
+## Running the demo
 
-- Username/password registration and login, rate-limited, with generic error messages
-- Four-step onboarding: profile, topics to learn, topics to teach (with skill level), languages and availability
-- Topic catalogue, discovery with filters, and smart matching that shows its score breakdown, plus a waiting queue
-- Learning requests (pending, accepted, declined, cancelled, expired) with atomic acceptance
-- Real-time messaging: unread counts, read receipts, typing indicator, presence, search, pagination, retry for failed sends
-- Sessions: start, complete, cancel, no-show, shared notes, live duration timer
-- Voice and video calls through LiveKit: mute, camera, screen share, full screen, reconnection and device-error handling (no recording)
-- Feedback (overall, helpfulness, communication; one per person per session), helper ratings and a progress page with a weekly chart
-- Real-time notifications with per-type preferences
-- Settings: availability, privacy (discoverable, online status), theme, blocked members, password change and account deletion
-- Safety: blocking and reporting
-- Administration: platform statistics, user suspension, report review, topic management and an audit log
-- Light and dark themes, a responsive layout (sidebar on desktop, bottom navigation on mobile) and accessible components
-
-## Tech stack
-
-Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 · Radix UI primitives with shadcn-style components · Lucide · React Hook Form and Zod · Supabase (Auth, Postgres, Row Level Security, Realtime, Storage) · LiveKit · Recharts · Vitest · Playwright.
-
-## Quick start (local)
-
-Requirements: Node 22, Docker (for the local Supabase stack).
+Requirements: Node 22.
 
 ```bash
 npm install
 ```
 
 ```bash
-npx supabase start
-```
-
-```bash
-cp .env.example .env.local
-```
-
-Fill `.env.local` with the URL, anon key and service-role key printed by `npx supabase status`. LiveKit is optional.
-
-```bash
-npx supabase db reset
-```
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:3000 and create an account. To give an account administrator access:
+Open http://localhost:3000. You land on the dashboard as the sample member *Ananya Iyer*, who also has administrator access so the admin pages can be shown.
 
-```bash
-npm run make-admin -- <username>
+### Deploying to Vercel
+
+Import the repository in Vercel and deploy with the default Next.js settings. No environment variables are needed. If the project still has Supabase or LiveKit variables from earlier, they are ignored by the demo.
+
+## What is real and what is simulated
+
+A yellow **Demo mode** bar sits at the top of every page, and every simulated feature carries a dashed **Simulated** label.
+
+| Feature | In the demo |
+| --- | --- |
+| Discovery, filters, search, topics | Real logic over sample members |
+| Smart matching | The same scoring rules as the database version, run in the browser, with the reasons shown for each match |
+| Requests and sessions | Fully interactive: send, accept, decline, cancel, reschedule, start, complete, notes, feedback |
+| Messaging | Your messages are stored locally. Delivery ticks, typing indicators and partner replies are simulated |
+| Voice and video calls | Simulated call screen with ringing, timer, mute, camera and screen-share controls. If the browser allows it, your own camera preview is shown; nothing is transmitted |
+| Notifications, progress, settings, admin | Real logic over local data |
+| Your changes | Saved in `localStorage`, so they survive a reload. Settings › Demo controls or **Demo tools › Reset demo data** restores the sample data |
+
+**Demo tools** (top right of the banner) can trigger an incoming learning request or an incoming voice or video call during a presentation.
+
+## Project structure
+
 ```
+src/app/(app)/         Demo routes (dashboard, discover, match, topics, requests,
+                       messages, sessions, progress, profile, notifications,
+                       settings, help, admin)
+src/components/demo/   Demo shell, avatars, charts, chat thread, call overlay, dialogs
+src/lib/demo/          Seed data, local store, matching rules, simulated replies
+src/legacy/            The Supabase and LiveKit pages, auth pages and session proxy,
+                       kept for future use and not routed
+src/lib/supabase, src/lib/auth, supabase/
+                       Backend integration code and database migrations, unchanged
+```
+
+The full backend version (Supabase auth and database, Realtime, LiveKit) is preserved in `src/legacy`, the integration libraries and the `supabase/` folder. To restore it, move the routes in `src/legacy/app` back under `src/app`, move `src/legacy/proxy.ts` back to `src/proxy.ts`, and follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
+
+## Tech stack
+
+Next.js 16 (App Router, TypeScript strict) · Tailwind CSS v4 · Radix UI primitives with shadcn-style components · Framer Motion · Recharts · Lucide · Vitest · Playwright. The backend version adds Supabase and LiveKit.
 
 ## Scripts
 
@@ -64,13 +66,15 @@ npm run make-admin -- <username>
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js development server, production build and server |
 | `npm run typecheck` / `lint` | TypeScript and ESLint |
-| `npm run test:unit` | Pure unit tests (validation, formatting, redirects) |
-| `npm run test:db` | Database security and workflow tests against the **local** Supabase stack |
-| `npm run test:e2e` | Playwright two-member journey plus admin moderation |
-| `npm run db:reset` / `db:types` | Re-apply migrations / regenerate TypeScript types |
-| `npm run make-admin -- <username> [--revoke]` | Grant or revoke the admin role (service role, server-side) |
+| `npm test` | Unit tests: demo seed data, matching rules, selectors, replies, validation and formatting |
+| `npm run test:e2e` | Playwright tests for the demo: no sign-in, every route, chat, calls, requests, persistence, mobile layout |
+| `npm run test:db` | Database tests for the backend version, against a **local** Supabase stack only |
+
+To run the end-to-end tests against a running server, set `E2E_BASE_URL`, for example `E2E_BASE_URL=http://localhost:3000 npm run test:e2e`. The old two-member journey test for the backend version is kept in `tests/legacy`.
 
 ## Documentation
+
+The documents below describe the backend version.
 
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md)
 - [Database schema](docs/DATABASE_SCHEMA.md)
@@ -82,7 +86,6 @@ npm run make-admin -- <username>
 
 ## Security notes
 
-- The Supabase service-role key is only read by server code (`src/lib/env.server.ts`, which imports `server-only`). It is never sent to the browser.
-- Row Level Security is enabled on every table. Anonymous visitors have no table access. Every state change goes through `SECURITY DEFINER` functions that check the caller.
-- LiveKit tokens are issued only to the two participants of an accepted call in an active session, and they expire after 2 hours.
+- The demo has no backend, no accounts and no secrets. All data stays in the visitor's browser.
+- The preserved backend code reads the Supabase service-role key only on the server (`src/lib/env.server.ts`, which imports `server-only`).
 - No credentials are committed. `.env.local` is git-ignored; `.env.example` contains names only.

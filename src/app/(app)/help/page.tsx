@@ -1,77 +1,93 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, FlaskConical } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Help & support" };
 
+const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <Link href={href} className="font-medium text-primary underline-offset-2 hover:underline">
+    {children}
+  </Link>
+);
+
 const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
-    group: "Getting started",
+    group: "About this demo",
     items: [
       {
-        q: "How does TalkWise work?",
-        a: "Add the topics you want to learn and the topics you can teach. Find a helper on Discover or with Smart matching, send a learning request, and when it is accepted you get a session with chat and, if configured, voice and video calls.",
-      },
-      {
-        q: "How do I become a helper?",
+        q: "What is real and what is simulated?",
         a: (
           <>
-            Add teaching topics with your skill level on your <Link href="/profile/edit" className="text-primary underline">profile</Link>, then switch
-            on availability on the overview page. Learners can then find you and send requests.
+            Everything you click really works inside your browser: data is stored in local storage and survives a refresh. What is simulated is the
+            other side: partners&apos; replies, their accepting your requests, incoming requests and calls, and feedback you receive. Simulated things
+            are marked with a dashed yellow <em>Simulated</em> label.
           </>
         ),
       },
       {
-        q: "How are helpers ranked in Smart matching?",
-        a: "Helpers must teach the topic. They are then scored out of 100 on availability, skill level compared with yours, shared language, rating (new helpers get a neutral score), recent activity, and a fairness adjustment so the same few helpers are not overloaded. The breakdown is shown on every result.",
+        q: "Do calls use my camera or microphone?",
+        a: "Video calls can show a preview of your own camera if you allow it. The preview never leaves your device. No audio or video is sent anywhere and nobody is actually called.",
+      },
+      {
+        q: "How do I start over?",
+        a: (
+          <>
+            Use <strong>Demo tools → Reset demo data</strong> in the yellow bar at the top, or the button in <L href="/settings">Settings</L>.
+          </>
+        ),
+      },
+      {
+        q: "How can I show an incoming request or call?",
+        a: "Open Demo tools in the yellow bar and choose an incoming request, video call or voice call.",
       },
     ],
   },
   {
-    group: "Requests and sessions",
+    group: "Learning and helping",
     items: [
-      { q: "How long does a request stay open?", a: "Requests for right now expire after 24 hours; scheduled requests expire at the requested time. You can cancel a pending request at any time." },
       {
-        q: "When can I start a session?",
-        a: "Either participant can start a scheduled session from 15 minutes before its scheduled time. Starting a call also starts the session. If nobody shows up, you can mark it as a no-show 10 minutes after the scheduled time.",
+        q: "How does TalkWise work?",
+        a: (
+          <>
+            Add topics you want to learn and topics you can teach on <L href="/topics">Topics</L> or your <L href="/profile/edit">profile</L>. Find
+            someone on <L href="/discover">Discover</L> or with <L href="/match">Smart match</L>, send a request, then meet over chat, voice or video.
+          </>
+        ),
       },
-      { q: "How is my learning time measured?", a: "From the moment a session is started until it is completed. Cancelled and no-show sessions are not counted." },
-      { q: "Can I change feedback?", a: "No. Feedback can be submitted once per completed session, and you cannot rate yourself." },
+      {
+        q: "How are people ranked in Smart match?",
+        a: "Only people who teach your topic at your level or above are shown. They are scored out of 100 on their teaching level, rating, whether they are online, shared languages, how fast they reply and how many sessions they have helped with. Every result lists the reasons.",
+      },
+      {
+        q: "How do sessions work?",
+        a: "Accepted requests become sessions. Start a session (or join its call) to run the timer, keep shared notes and an agenda, then mark it complete. Completed sessions count towards your progress and ask for feedback.",
+      },
     ],
   },
   {
-    group: "Calls",
+    group: "Safety",
     items: [
-      {
-        q: "My camera or microphone does not work",
-        a: "Allow camera and microphone access for this site in your browser's settings, close other apps that may be using the device, then turn it on again from the call controls. Screen sharing is available in desktop browsers.",
-      },
-      { q: "Are calls recorded?", a: "No. TalkWise does not record calls." },
-      { q: "Calls are unavailable", a: "Voice and video calls need a LiveKit server configured by the administrator. Chat always works." },
-    ],
-  },
-  {
-    group: "Account and safety",
-    items: [
-      {
-        q: "I forgot my password",
-        a: "TalkWise does not store an email address or phone number, so passwords cannot be reset by email. Keep your password somewhere safe. If you are still signed in, you can change it in Settings.",
-      },
       {
         q: "How do I block or report someone?",
-        a: "Use Block or Report on their profile or in a session. Blocking stops discovery, requests, messages and calls between you and cancels your open sessions with them. Reports are reviewed by administrators.",
+        a: "Use Block or Report on their profile, in a conversation menu or on a session. Blocking stops messages and requests. Reports go to administrators, who can review them under Administration.",
       },
-      { q: "How do I delete my account?", a: "Go to Settings → Delete account. You will be asked to type your username and password. Deletion cannot be undone." },
+      { q: "Are calls recorded?", a: "No. TalkWise never records calls." },
     ],
   },
 ];
 
 export default function HelpPage() {
   return (
-    <div className="max-w-3xl">
-      <PageHeader title="Help & support" description="Answers to common questions about using TalkWise." />
+    <div className="mx-auto max-w-3xl">
+      <PageHeader title="Help & support" description="Answers to common questions, including how this demo works." />
+      <div className="mb-6 flex gap-3 rounded-xl border border-dashed border-warning/50 bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">
+        <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p>
+          You are using the <strong>interactive demo</strong>. There is no sign-in and no server: sample data lives in this browser only.
+        </p>
+      </div>
       <div className="space-y-6">
         {FAQ.map((g) => (
           <Card key={g.group}>
@@ -80,24 +96,20 @@ export default function HelpPage() {
             </CardHeader>
             <CardContent className="divide-y p-0">
               {g.items.map((item) => (
-                <details key={item.q} className="group px-6 py-3">
+                <details key={item.q} className="group px-5 py-3">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 font-medium [&::-webkit-details-marker]:hidden">
                     {item.q}
                     <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
-                  <div className="pt-2 pb-1 text-sm text-muted-foreground">{item.a}</div>
+                  <div className="pt-2 pb-1 text-sm leading-relaxed text-muted-foreground">{item.a}</div>
                 </details>
               ))}
             </CardContent>
           </Card>
         ))}
-        <Card>
-          <CardContent className="pt-6 text-sm text-muted-foreground">
-            Something wrong with another member? Use <strong className="text-foreground">Report</strong> on their profile or session so an administrator
-            can review it. For anything else, read our <Link href="/terms" className="text-primary underline">terms</Link> and{" "}
-            <Link href="/privacy" className="text-primary underline">privacy notice</Link>.
-          </CardContent>
-        </Card>
+        <p className="text-sm text-muted-foreground">
+          More about the project: <L href="/about">About TalkWise</L> · <L href="/terms">Terms</L> · <L href="/privacy">Privacy</L>
+        </p>
       </div>
     </div>
   );

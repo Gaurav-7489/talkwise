@@ -26,5 +26,5 @@ export default defineConfig({
   },
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: `npx next dev -p ${port}`, url: `${baseURL}/login`, reuseExistingServer: true, timeout: 180_000 },
+    : { command: `npx next dev -p ${port}`, url: `${baseURL}/dashboard`, reuseExistingServer: true, timeout: 180_000 },
 });

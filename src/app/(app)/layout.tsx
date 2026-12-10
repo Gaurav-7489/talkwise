@@ -1,24 +1,14 @@
-import { requireOnboardedUser } from "@/lib/auth/session";
-import { AppShell } from "@/components/layout/app-shell";
-import { LiveProvider, type UnreadCounts } from "@/components/providers/live-provider";
+import { DemoProvider } from "@/components/demo/demo-provider";
+import { DemoShell } from "@/components/demo/shell";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { profile, supabase } = await requireOnboardedUser();
-  const { data } = await supabase.rpc("unread_counts");
-  const counts = (data as UnreadCounts | null) ?? { messages: 0, notifications: 0, requests: 0 };
+/**
+ * Demo build: no sign-in. Every page reads sample data from the browser
+ * (see src/lib/demo). The Supabase-backed layout is kept in src/legacy.
+ */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <LiveProvider userId={profile.id} initialCounts={counts}>
-      <AppShell
-        user={{
-          id: profile.id,
-          username: profile.username,
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-          role: profile.role,
-        }}
-      >
-        {children}
-      </AppShell>
-    </LiveProvider>
+    <DemoProvider>
+      <DemoShell>{children}</DemoShell>
+    </DemoProvider>
   );
 }

@@ -10,7 +10,7 @@ export function DailyChart({ data, dataKey, label }: { data: { day: string; sess
   return (
     <div className="h-52" role="img" aria-label={`${label} per day over the last 14 days, ${total} in total.`}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: -24 }} barCategoryGap="25%">
+        <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: -12 }} barCategoryGap="25%">
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={16} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />

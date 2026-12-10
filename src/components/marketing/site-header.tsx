@@ -8,15 +8,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          <Link href="/#how-it-works" className="hover:text-foreground">How it works</Link>
-          <Link href="/#topics" className="hover:text-foreground">Topics</Link>
-          <Link href="/#faq" className="hover:text-foreground">FAQ</Link>
+          <Link href="/topics" className="hover:text-foreground">Topics</Link>
+          <Link href="/help" className="hover:text-foreground">FAQ</Link>
           <Link href="/about" className="hover:text-foreground">About</Link>
         </nav>
         <div className="flex items-center gap-2">
           {signedIn ? (
             <Button asChild size="sm">
-              <Link href="/dashboard">Open dashboard</Link>
+              <Link href="/dashboard">Open the demo</Link>
             </Button>
           ) : (
             <>
@@ -46,7 +45,7 @@ export function SiteFooter() {
           <Link href="/about" className="hover:text-foreground">About</Link>
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>
-          <Link href="/login" className="hover:text-foreground">Log in</Link>
+          <Link href="/dashboard" className="hover:text-foreground">Open the demo</Link>
         </nav>
       </div>
     </footer>
