@@ -47,7 +47,7 @@ const MESSAGES: Record<string, string> = {
   description_too_long: "The description can be at most 2000 characters.",
   too_many_reports: "You have submitted many reports today. Please try again later.",
   invalid_status: "Invalid status.",
-  cannot_moderate_self: "You cannot change your own account status.",
+  cannot_moderate_self: "You cannot moderate your own account or reports involving you.",
   reason_required: "Give a short reason.",
   report_not_found: "Report not found.",
   topic_not_found: "Topic not found.",

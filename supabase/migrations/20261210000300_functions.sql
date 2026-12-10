@@ -1904,6 +1904,10 @@ begin
   if not found then
     raise exception 'report_not_found' using errcode = 'P0002';
   end if;
+  -- Administrators cannot handle reports about themselves (or that they filed).
+  if v_report.reported_user_id = v_admin or v_report.reporter_id = v_admin then
+    raise exception 'cannot_moderate_self' using errcode = '42501';
+  end if;
   update public.reports
      set status = p_status,
          resolution_note = left(btrim(coalesce(p_note, '')), 2000),
