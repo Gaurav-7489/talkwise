@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   LibraryBig,
+  LineChart,
   MessagesSquare,
   Settings,
   Shield,
@@ -22,6 +23,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/requests", label: "Requests", icon: Inbox, badge: "requests" },
   { href: "/messages", label: "Messages", icon: MessagesSquare, badge: "messages" },
   { href: "/sessions", label: "Sessions", icon: CalendarCheck },
+  { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

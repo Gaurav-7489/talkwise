@@ -521,6 +521,11 @@ isOneToOne: false
               "availability": string,"avatar_url": string,"bio": string,"breakdown": Json,"display_name": string,"helped_sessions_count": number,"helper_id": string,"is_online": boolean,"languages": (string)[],"rating_avg": number,"rating_count": number,"score": number,"skill_level": string,"username": string
             }[]
                            },
+"get_conversation":
+{ Args: { "p_conversation_id": string }; Returns: {
+              "blocked": boolean,"can_message": boolean,"conversation_id": string,"other_active": boolean,"other_avatar_url": string,"other_display_name": string,"other_is_online": boolean,"other_last_read_at": string,"other_user_id": string,"other_username": string,"session_id": string,"session_status": string,"topic_name": string
+            }[]
+                           },
 "get_online_status":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "is_online": boolean,"user_id": string
@@ -537,6 +542,11 @@ isOneToOne: false
                            },
 "leave_matching_queue":
 { Args: { "p_queue_id": string }; Returns: undefined
+                           },
+"list_blocked_users":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_url": string,"blocked_at": string,"display_name": string,"user_id": string,"username": string
+            }[]
                            },
 "list_conversations":
 { Args: { "p_search"?: string }; Returns: {
