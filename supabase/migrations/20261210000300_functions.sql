@@ -2130,3 +2130,41 @@ $$;
 
 revoke all on function public.unread_counts() from public, anon;
 grant execute on function public.unread_counts() to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Topic catalogue with genuine helper/learner counts (active members only).
+-- ---------------------------------------------------------------------------
+create or replace function public.topic_overview()
+returns table (
+  id uuid,
+  name text,
+  slug text,
+  category text,
+  description text,
+  helpers bigint,
+  learners bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not_authenticated' using errcode = '28000';
+  end if;
+  return query
+  select t.id, t.name, t.slug, t.category, t.description,
+         count(*) filter (where ut.relationship_type = 'teach' and p.id is not null),
+         count(*) filter (where ut.relationship_type = 'learn' and p.id is not null)
+  from public.topics t
+  left join public.user_topics ut on ut.topic_id = t.id
+  left join public.profiles p on p.id = ut.user_id and p.account_status = 'active' and p.onboarding_completed
+  where t.is_active
+  group by t.id
+  order by t.category, t.name;
+end;
+$$;
+
+revoke all on function public.topic_overview() from public, anon;
+grant execute on function public.topic_overview() to authenticated;

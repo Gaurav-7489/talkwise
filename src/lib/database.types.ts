@@ -579,6 +579,11 @@ isOneToOne: false
 "submit_report":
 { Args: { "p_conversation_id"?: string,"p_description"?: string,"p_reason": string,"p_reported_user_id": string,"p_session_id"?: string }; Returns: string
                            },
+"topic_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "category": string,"description": string,"helpers": number,"id": string,"learners": number,"name": string,"slug": string
+            }[]
+                           },
 "touch_last_seen":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
