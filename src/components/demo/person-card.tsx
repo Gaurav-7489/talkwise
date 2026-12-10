@@ -39,7 +39,7 @@ export function PersonCard({
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <Link href={`/u/${person.username}`} className="truncate font-semibold hover:text-primary">
+            <Link href={`/u/${person.username}`} className="min-w-0 leading-snug font-semibold break-words hover:text-primary">
               {person.name}
             </Link>
             <button
