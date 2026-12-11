@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Sign-in is turned off in the demo build. */
+/** Not used in this build: there is one account, which cannot be suspended. */
 export default function Page() {
   redirect("/dashboard");
 }

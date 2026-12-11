@@ -1,5 +1,7 @@
 # API documentation
 
+> **Note:** this document describes the original Supabase/LiveKit design. The submitted build removed that backend: it uses a single configured username and password (see [AUTHENTICATION.md](AUTHENTICATION.md)) and sample data stored in the browser. The design is kept here for reference.
+
 TalkWise has three kinds of server interface:
 
 1. **Server actions** (Next.js) for authentication and account management

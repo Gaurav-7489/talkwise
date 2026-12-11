@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** The demo opens straight on the dashboard. */
+/** The proxy sends signed-out visitors to /login; signed-in ones land on the dashboard. */
 export default function Home() {
   redirect("/dashboard");
 }

@@ -1,5 +1,7 @@
 # System architecture
 
+> **Note:** this document describes the original Supabase/LiveKit design. The submitted build removed that backend: it uses a single configured username and password (see [AUTHENTICATION.md](AUTHENTICATION.md)) and sample data stored in the browser. The design is kept here for reference.
+
 ## Overview
 
 TalkWise is one Next.js application backed by Supabase. It has no separate API server. Pages are React Server Components that read data with the signed-in member's own Supabase session, so Row Level Security applies to every query. Interactive parts are client components that call Postgres functions (RPC) or insert rows directly where the database policy allows it. Real-time updates come from Supabase Realtime, and media for calls flows through LiveKit.

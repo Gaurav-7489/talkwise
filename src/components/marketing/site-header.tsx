@@ -15,17 +15,12 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <div className="flex items-center gap-2">
           {signedIn ? (
             <Button asChild size="sm">
-              <Link href="/dashboard">Open the demo</Link>
+              <Link href="/dashboard">Open dashboard</Link>
             </Button>
           ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">Log in</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href="/register">Start learning</Link>
-              </Button>
-            </>
+            <Button asChild size="sm">
+              <Link href="/login">Sign in</Link>
+            </Button>
           )}
         </div>
       </div>

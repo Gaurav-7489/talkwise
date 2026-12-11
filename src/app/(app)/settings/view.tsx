@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { Download, FlaskConical, KeyRound, Laptop, Moon, PhoneIncoming, RotateCcw, Sun, UserPlus } from "lucide-react";
+import { Download, FlaskConical, KeyRound, Laptop, LogOut, Moon, PhoneIncoming, RotateCcw, Sun, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -24,11 +24,13 @@ import { getState, resetDemo, simulateIncomingCall, simulateIncomingRequest, unb
 import { findPerson } from "@/lib/demo/selectors";
 import type { Settings } from "@/lib/demo/types";
 import { cn } from "@/lib/utils";
+import { logout } from "@/lib/auth/actions";
 
-export function SettingsView() {
+export function SettingsView({ signedInAs }: { signedInAs: string }) {
   const state = useDemo();
   const { theme, setTheme } = useTheme();
   const [resetOpen, setResetOpen] = useState(false);
+  const [signingOut, startSignOut] = useTransition();
   const s = state.settings;
 
   const toggle = (key: keyof Settings, label: string) => (checked: boolean) => {
@@ -135,7 +137,7 @@ export function SettingsView() {
       </Card>
 
       <Card className="border-warning/40">
-        <SectionTitle title="Demo controls" description="This build runs entirely in your browser. Nothing is sent to a server." action={<FlaskConical className="size-5 text-warning" aria-hidden />} />
+        <SectionTitle title="Demo controls" description="Sample data lives in your browser only. Only the sign-in is checked on the server." action={<FlaskConical className="size-5 text-warning" aria-hidden />} />
         <div className="space-y-4 px-5 pb-5">
           <Row
             id="d-replies"
@@ -167,10 +169,18 @@ export function SettingsView() {
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
             <KeyRound className="size-4 text-muted-foreground" aria-hidden />
           </span>
-          <p className="text-muted-foreground">
-            Sign-in, password changes and account deletion are turned off in this demo. The full version uses username-and-password accounts backed by
-            Supabase; that code is kept in <code className="rounded bg-muted px-1 py-0.5 text-xs">src/legacy</code>.
-          </p>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p>
+              Signed in as <strong className="font-semibold">{signedInAs}</strong>
+            </p>
+            <p className="text-muted-foreground">
+              The username and password are set on the server with the <code className="rounded bg-muted px-1 py-0.5 text-xs">TALKWISE_USERNAME</code> and{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">TALKWISE_PASSWORD</code> environment variables, so they cannot be changed from here.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => startSignOut(() => logout())} disabled={signingOut}>
+            <LogOut /> Log out
+          </Button>
         </div>
       </Card>
 

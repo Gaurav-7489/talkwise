@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * End-to-end checks for the demo build. Everything runs in the browser against
- * local seed data: no accounts, network services or environment variables.
+ * End-to-end checks. The app needs a sign-in; page data is local sample data.
+ * Credentials default to the ones in src/lib/auth/config.ts and can be
+ * overridden with TALKWISE_USERNAME / TALKWISE_PASSWORD.
  */
+
+const USERNAME = process.env.TALKWISE_USERNAME || "demo";
+const PASSWORD = process.env.TALKWISE_PASSWORD || "TalkWise@2026";
 
 const ROUTES = [
   "/dashboard",
@@ -43,13 +47,72 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-test("opens the dashboard directly, with no sign-in", async ({ page }) => {
-  for (const path of ["/", "/login", "/register", "/onboarding"]) {
-    await page.goto(path);
+async function signIn(page: Page, path = "/login") {
+  await page.goto(path);
+  await page.getByLabel("Username").fill(USERNAME);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test.describe("sign-in", () => {
+  test("protected pages redirect to the sign-in page", async ({ page }) => {
+    for (const path of ["/", "/dashboard", "/register", "/onboarding"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/login/);
+    }
+    await page.goto("/sessions");
+    await expect(page).toHaveURL(/\/login\?next=%2Fsessions/);
+    // Public pages stay open.
+    await page.goto("/about");
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("wrong credentials show an error", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Username").fill(USERNAME);
+    await page.getByLabel("Password", { exact: true }).fill("wrong-password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText("Incorrect username or password");
+    await expect(page).toHaveURL(/\/login/);
+    await page.getByLabel("Password", { exact: true }).fill("");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText("Enter your username and password");
+  });
+
+  test("signs in, returns to the requested page, and logs out", async ({ page }) => {
+    await page.goto("/sessions");
+    await page.getByLabel("Username").fill(USERNAME);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/sessions$/);
+
+    // Signed in: /login goes to the dashboard.
+    await page.goto("/login");
     await expect(page).toHaveURL(/\/dashboard$/);
-  }
-  await expect(page.getByText("Demo mode.")).toBeVisible();
+    await expect(page.getByText("Demo mode.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(page.getByText(`Signed in as ${USERNAME}`)).toBeVisible();
+    await page.getByRole("menuitem", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login\?signedOut=1/);
+    await expect(page.getByText("You have been signed out.")).toBeVisible();
+
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("a forged session cookie is rejected", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "tw_session", value: "eyJ1IjoiZGVtbyIsImV4cCI6OTk5OTk5OTk5OX0.forged", url: baseURL! }]);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+  });
 });
+
+test.describe("app", () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
 
 test("every route renders without errors", async ({ page }) => {
   const errors = collectErrors(page);
@@ -119,4 +182,5 @@ test.describe("mobile", () => {
       expect(overflow, path).toBeLessThanOrEqual(1);
     }
   });
+});
 });

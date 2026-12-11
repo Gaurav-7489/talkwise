@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown, FlaskConical } from "lucide-react";
+import { CheckCircle2, ChevronDown, FlaskConical } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -12,6 +12,24 @@ const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
   </Link>
 );
 
+const WORKING = [
+  "Sign-in and sign-out with a username and password, checked on the server",
+  "Every page and navigation, protected by the sign-in",
+  "Search, Discover filters, Topics and Smart match scoring",
+  "Sending, accepting, declining, cancelling and rescheduling requests",
+  "Sessions: start, timer, notes, agenda, complete, feedback",
+  "Writing messages, profile editing, settings, notifications, progress charts",
+  "Administration: users, reports, topics and the audit log",
+];
+
+const SIMULATED = [
+  "Other members and their replies, typing and read receipts",
+  "Other members accepting your requests and sending you requests",
+  "Voice and video calls (only your own camera preview is real; nothing is transmitted)",
+  "Feedback and ratings you receive from partners",
+  "“Online now” presence of other members",
+];
+
 const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
     group: "About this demo",
@@ -20,11 +38,15 @@ const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
         q: "What is real and what is simulated?",
         a: (
           <>
-            Everything you click really works inside your browser: data is stored in local storage and survives a refresh. What is simulated is the
-            other side: partners&apos; replies, their accepting your requests, incoming requests and calls, and feedback you receive. Simulated things
-            are marked with a dashed yellow <em>Simulated</em> label.
+            See the <strong>Working vs simulated</strong> panel at the top of this page. In short: sign-in, and everything you do with your own
+            data, really works. What is simulated is the other side: partners&apos; replies, their accepting your requests, incoming requests and
+            calls, and feedback you receive. Simulated things are marked with a dashed yellow <em>Simulated</em> label.
           </>
         ),
+      },
+      {
+        q: "How do I sign in, sign out or change the password?",
+        a: "Sign in on the sign-in page with the configured username and password. Log out from the account menu (your avatar, top right) or the button next to your name in the sidebar. The username and password are set on the server with the TALKWISE_USERNAME and TALKWISE_PASSWORD environment variables.",
       },
       {
         q: "Do calls use my camera or microphone?",
@@ -82,12 +104,36 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Help & support" description="Answers to common questions, including how this demo works." />
-      <div className="mb-6 flex gap-3 rounded-xl border border-dashed border-warning/50 bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">
-        <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <p>
-          You are using the <strong>interactive demo</strong>. There is no sign-in and no server: sample data lives in this browser only.
-        </p>
-      </div>
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="text-base">Working vs simulated</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-success/30 bg-success/5 p-4">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-success">
+              <CheckCircle2 className="size-4" aria-hidden /> Working
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {WORKING.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-lg border border-dashed border-warning/50 bg-warning-soft p-4">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-warning-soft-foreground">
+              <FlaskConical className="size-4" aria-hidden /> Simulated
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {SIMULATED.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Your data is sample data saved in this browser (local storage), so it survives a refresh and stays private to this device.
+          </p>
+        </CardContent>
+      </Card>
       <div className="space-y-6">
         {FAQ.map((g) => (
           <Card key={g.group}>

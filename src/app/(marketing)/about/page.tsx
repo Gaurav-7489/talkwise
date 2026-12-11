@@ -46,13 +46,14 @@ export default function AboutPage() {
       <section className="space-y-3">
         <h2>About this demo</h2>
         <p>
-          This build is an interactive demo for presentation. There is no sign-in, sample data lives in your browser,
-          and partner replies, matching acceptance and calls are simulated so you can try every feature on your own.
+          This build is an interactive demo for presentation. You sign in with one configured account, the sample data
+          lives in your browser, and the other side of each interaction (partner replies, request acceptance and calls)
+          is simulated so you can try every feature on your own.
         </p>
       </section>
       <div className="flex gap-3 pt-2">
         <Button asChild>
-          <Link href="/dashboard">Open the demo</Link>
+          <Link href="/dashboard">Open dashboard</Link>
         </Button>
         <Button asChild variant="outline">
           <Link href="/help">Read the FAQ</Link>

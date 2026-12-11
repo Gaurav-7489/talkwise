@@ -41,13 +41,41 @@ const listeners = new Set<() => void>();
 let navigate: ((href: string) => void) | null = null;
 let persistQueued = false;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+
+/**
+ * Sample dates are generated relative to the first visit. When saved data is a
+ * day or more old, move every timestamp forward by whole days so "today",
+ * "upcoming" and the weekly charts stay current, while keeping the user's
+ * changes and the times of day.
+ */
+export function refreshDates(saved: DemoState, now: number = Date.now()): DemoState {
+  const seeded = Date.parse(saved.seededAt);
+  if (!Number.isFinite(seeded)) return saved;
+  const days = Math.floor((now - seeded) / DAY_MS);
+  if (days < 1) return saved;
+  const shift = days * DAY_MS;
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") return ISO_RE.test(v) ? new Date(Date.parse(v) + shift).toISOString() : v;
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    return v;
+  };
+  return walk(saved) as DemoState;
+}
+
 function load(): DemoState {
   if (typeof window === "undefined") return createSeed(0);
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed?.version === DEMO_VERSION) return parsed;
+      if (parsed?.version === DEMO_VERSION) {
+        const fresh = refreshDates(parsed);
+        if (fresh !== parsed) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
     }
   } catch {
     // Corrupt or unavailable storage: start from a fresh seed.

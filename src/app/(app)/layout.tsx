@@ -1,14 +1,19 @@
+import { redirect } from "next/navigation";
 import { DemoProvider } from "@/components/demo/demo-provider";
 import { DemoShell } from "@/components/demo/shell";
+import { getSessionUser } from "@/lib/auth/session";
 
 /**
- * Demo build: no sign-in. Every page reads sample data from the browser
- * (see src/lib/demo). The Supabase-backed layout is kept in src/legacy.
+ * Signed-in area. The proxy already sends signed-out visitors to /login; this
+ * check is a second line of defence. Page data is sample data kept in the
+ * browser (see src/lib/demo).
  */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
   return (
     <DemoProvider>
-      <DemoShell>{children}</DemoShell>
+      <DemoShell signedInAs={user}>{children}</DemoShell>
     </DemoProvider>
   );
 }

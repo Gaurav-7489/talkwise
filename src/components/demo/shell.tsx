@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useTheme } from "next-themes";
 import {
   Bell,
@@ -14,6 +14,8 @@ import {
   LayoutDashboard,
   LibraryBig,
   LineChart,
+  Loader2,
+  LogOut,
   Menu,
   MessagesSquare,
   Moon,
@@ -56,6 +58,7 @@ import { unreadCounts } from "@/lib/demo/selectors";
 import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { logout } from "@/lib/auth/actions";
 
 type Badge = "messages" | "requests" | "notifications";
 type Item = { href: string; label: string; icon: LucideIcon; badge?: Badge };
@@ -105,12 +108,19 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-export function DemoShell({ children }: { children: React.ReactNode }) {
+/** Signs out through the server action, which clears the cookie and returns to /login. */
+function useLogout() {
+  const [pending, start] = useTransition();
+  return { pending, signOut: () => start(() => logout()) };
+}
+
+export function DemoShell({ children, signedInAs }: { children: React.ReactNode; signedInAs: string }) {
   const pathname = usePathname();
   const state = useDemo();
   const counts = unreadCounts(state);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const { pending: signingOut, signOut } = useLogout();
   const isChat = pathname.startsWith("/messages/");
   const isInbox = isChat || pathname === "/messages";
 
@@ -141,14 +151,17 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
         {nav()}
-        <div className="border-t p-3">
-          <Link href="/profile" className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-accent">
+        <div className="flex items-center gap-1 border-t p-3">
+          <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 transition-colors hover:bg-accent">
             <PersonAvatar name={state.me.name} hue={state.me.hue} size="sm" status={!state.settings.showOnline || state.me.availability === "away" ? "offline" : state.me.availability === "busy" ? "busy" : "online"} />
             <div className="min-w-0 text-sm">
               <p className="truncate font-medium">{state.me.name}</p>
               <p className="truncate text-xs text-muted-foreground">@{state.me.username}</p>
             </div>
           </Link>
+          <Button variant="ghost" size="icon-sm" aria-label="Log out" title="Log out" onClick={signOut} disabled={signingOut}>
+            {signingOut ? <Loader2 className="animate-spin" /> : <LogOut />}
+          </Button>
         </div>
       </aside>
 
@@ -168,6 +181,11 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
                 <LogoMark className="size-8" /> TalkWise
               </div>
               {nav(() => setMobileOpen(false))}
+              <div className="border-t p-3">
+                <Button variant="ghost" className="w-full justify-start" onClick={signOut} disabled={signingOut}>
+                  {signingOut ? <Loader2 className="animate-spin" /> : <LogOut />} Log out
+                </Button>
+              </div>
             </SheetContent>
           </Sheet>
           <Link href="/dashboard" className="lg:hidden" aria-label="TalkWise home">
@@ -182,7 +200,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
           </Button>
           <ThemeToggle />
           <NotificationMenu />
-          <AccountMenu onReset={() => setResetOpen(true)} />
+          <AccountMenu onReset={() => setResetOpen(true)} signedInAs={signedInAs} onSignOut={signOut} />
         </header>
 
         <main
@@ -286,7 +304,7 @@ function DemoBanner({ onReset }: { onReset: () => void }) {
       <FlaskConical className="size-3.5 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1 truncate">
         <span className="font-semibold">Demo mode.</span>{" "}
-        <span className="hidden sm:inline">No sign-in needed and data stays in this browser. Replies, matching and calls are simulated.</span>
+        <span className="hidden sm:inline">Sample data, saved in this browser. Features marked “Simulated” (partner replies, calls) are not real.</span>
         <span className="sm:hidden">Replies and calls are simulated.</span>
       </p>
       <DropdownMenu>
@@ -402,7 +420,7 @@ function NotificationMenu() {
   );
 }
 
-function AccountMenu({ onReset }: { onReset: () => void }) {
+function AccountMenu({ onReset, signedInAs, onSignOut }: { onReset: () => void; signedInAs: string; onSignOut: () => void }) {
   const state = useDemo();
   const router = useRouter();
   return (
@@ -415,7 +433,7 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <p className="truncate">{state.me.name}</p>
-          <p className="truncate text-xs font-normal text-muted-foreground">@{state.me.username} · demo account</p>
+          <p className="truncate text-xs font-normal text-muted-foreground">Signed in as {signedInAs}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => router.push("/profile")}>
@@ -433,8 +451,12 @@ function AccountMenu({ onReset }: { onReset: () => void }) {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem destructive onSelect={onReset}>
+        <DropdownMenuItem onSelect={onReset}>
           <RotateCcw /> Reset demo data
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem destructive onSelect={onSignOut}>
+          <LogOut /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

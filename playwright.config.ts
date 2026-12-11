@@ -1,7 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { config } from "dotenv";
 
-config({ path: ".env.local", quiet: true });
 
 const port = Number(process.env.E2E_PORT ?? 3000);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`;

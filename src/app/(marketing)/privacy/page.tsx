@@ -5,46 +5,28 @@ export const metadata: Metadata = { title: "Privacy policy" };
 
 export default function PrivacyPage() {
   return (
-    <ProsePage title="Privacy policy" intro="What TalkWise stores, why, and who can see it.">
+    <ProsePage title="Privacy policy" intro="What this TalkWise build stores, where, and who can see it.">
       <section className="space-y-3">
-        <h2>Information you provide</h2>
+        <h2>Signing in</h2>
         <ul>
-          <li>A username and a password. Passwords are hashed by the authentication service and never stored in plain text.</li>
-          <li>Profile details you choose to add: display name, picture, bio, topics, skill levels and languages.</li>
-          <li>Content you create: learning requests, messages, session notes, feedback and reports.</li>
+          <li>There is a single account. Its username and password are kept in the server&apos;s configuration and are checked on the server; the password is never sent to the browser.</li>
+          <li>After you sign in, the server sets a signed, HTTP-only cookie that keeps you signed in for up to 7 days. Logging out deletes it.</li>
+          <li>TalkWise does not ask for an email address, phone number or any social login.</li>
         </ul>
-        <p>TalkWise does not ask for an email address, phone number or any social login.</p>
       </section>
       <section className="space-y-3">
-        <h2>Information created while you use TalkWise</h2>
+        <h2>Your data</h2>
         <ul>
-          <li>Session records such as start and end times, used to calculate durations and your progress.</li>
-          <li>A “last active” timestamp, used to show online status (you can hide it in Settings) and to improve matching.</li>
-          <li>Notifications generated for you.</li>
+          <li>Profiles, requests, messages, sessions, notes, feedback and settings are sample data stored in your own browser (local storage).</li>
+          <li>Nothing you type is sent to a server or shared with anyone. Clearing your browser data, or using Reset demo data, removes it.</li>
+          <li>You can download a copy of your data from Settings.</li>
         </ul>
       </section>
       <section className="space-y-3">
         <h2>Calls</h2>
         <p>
-          Voice and video calls are relayed by a real-time media service and are not recorded. Only participants of a
-          session can obtain access to its call room.
-        </p>
-      </section>
-      <section className="space-y-3">
-        <h2>Who can see what</h2>
-        <ul>
-          <li>Signed-in members can see public profile details (display name, username, bio, topics, ratings).</li>
-          <li>Messages and sessions are visible only to their participants.</li>
-          <li>Reports are visible only to the reporter (status) and to administrators. The reported member is not told who reported them.</li>
-          <li>Database access rules enforce these limits on the server, not just in the interface.</li>
-        </ul>
-      </section>
-      <section className="space-y-3">
-        <h2>Deleting your account</h2>
-        <p>
-          You can delete your account from Settings. Your profile, topics, preferences and notifications are removed. Records
-          shared with another member, such as past sessions and messages, remain for that member but are no longer linked to
-          your profile.
+          Calls are simulated. If you allow it, a video call shows a preview of your own camera; the preview never leaves your
+          device and no audio or video is recorded or transmitted.
         </p>
       </section>
     </ProsePage>
